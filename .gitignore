@@ -1,0 +1,44 @@
+# Generated research products
+/results/
+/audit/verified/
+/audit/*.csv
+/audit/*.json
+/exchange02/diagnostic*.json
+*.sqlite*
+*.db
+*.csv
+*.z
+*.z.*
+*.tmp
+*.lock
+*.log
+*.zip
+*.rar
+*.bak
+*.patch
+
+# Local environments and tools
+.venv/
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+AGENTS.md
+
+# Published data and Pages marker
+!/docs/.nojekyll
+!/docs/data/index.json
+!/docs/data/*.bin

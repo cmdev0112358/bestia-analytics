@@ -1,0 +1,6 @@
+# Checkout must preserve the exact scientific and deployed bytes.
+* -text
+*.bin binary
+*.png binary
+*.sqlite binary
+*.z binary

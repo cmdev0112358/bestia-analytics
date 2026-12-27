@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#005641">
+  <title>Bestia Analytics</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Bestia Analytics</h1>
+    <button id="info" aria-label="Informazioni e preferenze">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.2"/></svg>
+    </button>
+  </header>
+  <main aria-label="Consigliere">
+    <div class="settings">
+      <div class="primary">
+        <div><span id="mode-label">Modalità</span>
+          <div class="segment" id="mode" role="group" aria-labelledby="mode-label">
+            <button>A</button><button>B</button>
+          </div>
+        </div>
+        <label>Giocatori<span class="select"><select id="seats"></select></span></label>
+        <label>Avversari<span class="select"><select id="profile"></select></span></label>
+      </div>
+      <div class="secondary">
+        <label class="select position"><span>Posizione</span><select id="position"></select></label>
+        <div class="counter">
+          <span>Hanno bussato</span>
+          <button id="less" aria-label="Un bussatore in meno">−</button>
+          <output id="prior" aria-label="Bussatori precedenti"></output>
+          <button id="more" aria-label="Un bussatore in più">+</button>
+        </div>
+      </div>
+    </div>
+    <section id="table" aria-label="Tavolo di gioco">
+      <div id="players"></div>
+      <span class="trump-label">Briscola</span>
+      <button id="indicator" class="card"></button>
+      <div class="hand">
+        <button class="card"></button><button class="card"></button><button class="card"></button>
+      </div>
+    </section>
+    <section class="result" aria-label="Consiglio">
+      <div class="headline">
+        <h2 id="decision" tabindex="-1" aria-live="polite"></h2>
+        <button id="reset">
+          <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 2m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-2m0 6v-6h6"/></svg>
+          Nuova mano
+        </button>
+      </div>
+      <div id="advice" aria-live="polite"></div>
+      <div id="report"></div>
+    </section>
+  </main>
+
+  <dialog id="picker" aria-labelledby="slot">
+    <div class="dialog-title">
+      <h2 id="slot" aria-live="polite"></h2>
+      <button class="close">Chiudi</button>
+    </div>
+    <div id="suits" role="group" aria-label="Seme"></div>
+    <div id="ranks" role="group" aria-label="Carta"></div>
+    <button id="remove">Rimuovi carta</button>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="dialog-title">
+      <h2 id="about-title">Bestia Analytics</h2>
+      <button class="close">Chiudi</button>
+    </div>
+    <h3 id="theme-label">Tema</h3>
+    <div id="theme" class="segment" role="group" aria-labelledby="theme-label">
+      <button value="auto">Automatico</button><button value="light">Chiaro</button><button value="dark">Scuro</button>
+    </div>
+    <h3>Dati offline del Consigliere v1.2</h3>
+    <p id="status" role="status"></p>
+    <button id="download" disabled>Scarica dati</button>
+    <p id="storage-note">Il browser può liberare spazio eliminando i dati. Controlla la disponibilità prima di giocare senza rete.</p>
+    <h3>Come si usa</h3>
+    <p>Seleziona le tre carte e la briscola. Tocca un posto per spostarti. Si bussa in senso antiorario, da 1 fino al mazziere (M). Conta solo chi ha già bussato.</p>
+    <p>In A mantieni le tre carte. In B puoi cambiarne fino a due, se il mazzo lo consente.</p>
+    <p>Chi passa può chiedere una ripresa se qualcuno ha bussato e restano abbastanza carte. In A ne riceve tre, in B quattro e ne scarta una.</p>
+    <h3>Avversari</h3>
+    <p><b>Standard</b> segue il modello di base. Gli avversari <b>Selettivi</b> tendono a bussare e a chiedere la ripresa meno spesso.</p>
+    <p>Con <b>Misti</b> gli avversari hanno stili prudenti, standard e aggressivi in posti fissi. Con <b>Misti selettivi</b> partono dal modello più selettivo.</p>
+    <h3>Come leggere le stime</h3>
+    <p>Le simulazioni raggruppano mani simili in 105 classi. Il rendimento atteso è una media in percentuale del piatto. Non indica la probabilità di vincere.</p>
+  </dialog>
+</body>
+</html>

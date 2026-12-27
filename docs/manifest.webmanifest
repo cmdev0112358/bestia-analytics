@@ -1,0 +1,17 @@
+{
+  "name": "Bestia Analytics",
+  "short_name": "Bestia",
+  "description": "Consigliere per la Bestia a tre carte",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#005641",
+  "background_color": "#005641",
+  "icons": [
+    {"src": "./192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
