@@ -15,6 +15,11 @@ from dashboard.exchange import EXTRA, SEAL, overlay, refine
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "docs"
 SITE = ROOT / "results/site"
+CARDS = tuple(
+    f"assets/cards/{suit}-{column:02}.png"
+    for suit in ("denari", "coppe", "bastoni", "spade")
+    for column in range(1, 11)
+)
 ASSETS = (
     "index.html",
     "style.css",
@@ -29,6 +34,7 @@ ASSETS = (
     "icon.svg",
     "192.png",
     "512.png",
+    *CARDS,
 )
 FORMAT = 2
 SNAPSHOT = "b803929455997004da3447a233099b0b0d57d431f8f8352ee0b35db3422dceef"
@@ -108,6 +114,29 @@ def export(db: sqlite3.Connection, folder: Path) -> dict:
     return index
 
 
+def service_worker(folder: Path) -> bytes:
+    """Version the shell and pin all its assets without rebuilding any data."""
+    shell = [*ASSETS, "data/index.json"]
+    # Recover the two placeholders from the sole, deployed worker source.
+    worker = (SOURCE / "sw.js").read_text(encoding="utf-8")
+    worker = re.sub(
+        r'const shell = prefix \+ "[a-f0-9]{64}";',
+        'const shell = prefix + "__VERSION__";',
+        worker,
+    )
+    worker = re.sub(r"const files = .*?;", "const files = __SHELL__;", worker)
+    if "__VERSION__" not in worker or "__SHELL__" not in worker:
+        raise ValueError("Unexpected service worker format")
+    integrity = {
+        p: "sha256-" + b64encode(bytes.fromhex(digest(folder / p))).decode()
+        for p in shell
+    }
+    version = sha256(worker.encode() + encode(integrity))
+    worker = worker.replace("__VERSION__", version.hexdigest())
+    worker = worker.replace("__SHELL__", json.dumps(integrity))
+    return worker.encode()
+
+
 def build() -> None:
     """Keep the original site intact and require a byte-identical rebuild."""
     if digest(DATABASE) != SNAPSHOT:
@@ -123,30 +152,15 @@ def build() -> None:
         raise ValueError("Dataset differs from the published index")
     files = {f"data/{value[0]}.bin" for value in index["parts"].values()}
     shell = [*ASSETS, "data/index.json"]
+    (SITE / "assets/cards").mkdir(parents=True)
     for name in ASSETS:
         write(SITE / name, (SOURCE / name).read_bytes())
-    # Recover the two placeholders from the sole, deployed worker source.
-    worker = (SOURCE / "sw.js").read_text(encoding="utf-8")
-    worker = re.sub(
-        r'const shell = prefix \+ "[a-f0-9]{64}";',
-        'const shell = prefix + "__VERSION__";',
-        worker,
-    )
-    worker = re.sub(r"const files = .*?;", "const files = __SHELL__;", worker)
-    if "__VERSION__" not in worker or "__SHELL__" not in worker:
-        raise ValueError("Unexpected service worker format")
-    integrity = {
-        p: "sha256-" + b64encode(bytes.fromhex(digest(SITE / p))).decode()
-        for p in shell
-    }
-    version = sha256(worker.encode() + encode(integrity))
-    worker = worker.replace("__VERSION__", version.hexdigest())
-    worker = worker.replace("__SHELL__", json.dumps(integrity))
-    write(SITE / "sw.js", worker.encode())
+    write(SITE / "sw.js", service_worker(SITE))
     write(SITE / ".nojekyll", b"")
     files.update([*shell, "sw.js", ".nojekyll"])
-    if digest(SITE / "sw.js") != reference["artifacts"]["docs/sw.js"]:
-        raise ValueError("The regenerated application shell differs from v1.2")
+    web = json.loads((ROOT / "web_release.json").read_bytes())
+    if digest(SITE / "sw.js") != web["docs/sw.js"]:
+        raise ValueError("The regenerated application shell differs from the release")
     for checksum, size in index["parts"].values():
         path = folder / f"{checksum}.bin"
         if path.stat().st_size != size or digest(path) != checksum:

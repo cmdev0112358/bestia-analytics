@@ -43,7 +43,7 @@ The 360 partitions contain 205,800 decision keys. Release checks matched every k
 
 | Path | Contents |
 | --- | --- |
-| `docs/` | Complete static site, SVG card renderer, icons and compressed data |
+| `docs/` | Complete static site, [Piacentine cards](ATTRIBUTION.md), SVG suit icons and compressed data |
 | `src/bestia/` | Rules, policies, sampling, estimates and study engine |
 | `run_campaign.py`, `audit/` | Original campaign and statistical verification |
 | `refinement/`, `exchange02/` | Frozen selections, workers and comparison procedures |
@@ -63,4 +63,6 @@ python -m venv .venv
 
 For exact replay, first check the [reference environment and workflow](science/REPRODUCTION.md). The workflow runs the original campaign, audits it, applies both refinements and generates a new site in `results/site/` with `python -m web_app`. It keeps the published `docs/` intact. The browser data alone cannot reconstruct the excluded raw observations.
 
-For GitHub Pages, serve `docs/` from the chosen branch. Keep `.nojekyll` and every file in `docs/data/`. Relative URLs support the project path `/bestia-analytics/`.
+For GitHub Pages, serve `docs/` from the chosen branch. Keep `.nojekyll`, `docs/assets/cards/` and every file in `docs/data/`. Relative URLs support the project path `/bestia-analytics/`.
+
+The service worker caches all 40 faces during installation. The separate offline download covers the statistical partitions. The current web release pins the packager, worker and unchanged scientific reference in `web_release.json`. Run `python -I -S -B scripts/verify_release.py` to check the published assets and campaign plan without sampling.

@@ -27,6 +27,8 @@ def main() -> None:
     )
     args = parser.parse_args()
     sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+    web = json.loads((ROOT / "web_release.json").read_bytes())
+    verify_file("science/reference.json", web["science/reference.json"])
     ref = json.loads((ROOT / "science/reference.json").read_bytes())
     for name, signature in ref["sources"].items():
         verify_file(name, signature)
@@ -35,9 +37,16 @@ def main() -> None:
         if not source or Path(source).resolve() != ROOT / name:
             raise ImportError(f"Wrong import location for {name}")
     for name, signature in ref["artifacts"].items():
+        # Only the web packager and worker have a separate presentation release.
+        if name in ("web_app.py", "docs/sw.js"):
+            signature = web[name]
         generated = name.startswith("results/") or name == "exchange02/diagnostic.json"
         if args.outputs or not generated:
             verify_file(name, signature)
+    import web_app
+
+    if web_app.service_worker(ROOT / "docs") != (ROOT / "docs/sw.js").read_bytes():
+        raise ValueError("Published assets differ from the sealed service worker")
     for folder in ("refinement", "exchange02"):
         seal = (ROOT / folder / "selection.sha256").read_text("ascii").strip()
         verify_file(f"{folder}/selection.json", seal)

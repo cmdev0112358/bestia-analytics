@@ -65,7 +65,10 @@ def test_static_shell() -> None:
     assert manifest["scope"] == manifest["start_url"] == manifest["id"] == "./"
     assert all((SITE / icon["src"]).is_file() for icon in manifest["icons"])
     worker = (SITE / "sw.js").read_text("utf8")
-    assert web_app.digest(SITE / "sw.js") == REFERENCE["artifacts"]["docs/sw.js"]
+    web = json.loads((ROOT / "web_release.json").read_bytes())
+    for path in ("science/reference.json", "web_app.py", "docs/sw.js"):
+        assert web_app.digest(ROOT / path) == web[path]
+    assert web_app.service_worker(SITE) == worker.encode()
     integrity = json.loads(re.search(r"const files = (.*);", worker)[1])
     assert set(integrity) == {*web_app.ASSETS, "data/index.json"}
     for name, expected in integrity.items():
@@ -74,6 +77,22 @@ def test_static_shell() -> None:
     signature = web_app.digest(SITE / "data/index.json")
     assert signature == REFERENCE["artifacts"]["docs/data/index.json"]
     assert signature in (SITE / "store.js").read_text("utf8")
+
+
+def test_piacentine_deck() -> None:
+    cards = {
+        f"assets/cards/{suit}-{rank:02}.png"
+        for suit in ("denari", "coppe", "bastoni", "spade")
+        for rank in range(1, 11)
+    }
+    assert cards == set(web_app.CARDS)
+    assert cards <= set(web_app.ASSETS)
+    assert len({web_app.digest(SITE / path) for path in cards}) == 40
+    for path in cards:
+        header = (SITE / path).read_bytes()[:24]
+        assert header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+        assert int.from_bytes(header[16:20], "big") == 320
+        assert int.from_bytes(header[20:24], "big") == 588
 
 
 def test_decision_grid() -> None:

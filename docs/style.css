@@ -151,28 +151,41 @@ option { color: var(--text); background: var(--bg) }
 #players button[aria-pressed=true] { width: 8.6cqw; background: var(--mint) }
 #players .dealer { position: absolute; left: 115%; top: 10%; background: white; border-radius: 50%; width: 80%; aspect-ratio: 1; display: grid; place-items: center; font-size: 3.6cqw }
 .trump-label { position: absolute; top: 9.5%; left: 58.8%; font-size: 3.9cqw; font-weight: 700 }
-.hand { position: absolute; inset: 33.2% 21.8% 27%; display: flex; justify-content: space-between }
+.hand { position: absolute; inset: 33.2% 21.8% 24.8%; display: flex; justify-content: center; gap: 2.75cqw }
+.card, #ranks button {
+  aspect-ratio: 320 / 588;
+  background: white;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.card img, #ranks img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  pointer-events: none;
+}
 .card {
-  width: 30.6%;
   height: 100%;
   color: #005640;
-  background: white;
   border-radius: 1.55cqw;
   display: grid;
   place-items: center;
-  position: relative;
-  overflow: hidden;
   font-size: 7cqw;
 }
-.card svg { width: 100%; height: 100%; position: absolute; inset: 0 }
 .card.empty { background: #f0fff9; border: 2px dashed #85c9b2 }
-#indicator { position: absolute; top: 3%; height: 26.1%; width: 12.5%; left: 43.75% }
-.card.discard { box-shadow: inset 0 0 0 .8cqw var(--mint) }
-.card.discard svg { height: 84%; width: 94%; left: 3% }
+#indicator { position: absolute; top: 2.5%; height: 28.5%; left: 50%; transform: translateX(-50%) }
+#indicator::after { content: ""; position: absolute; inset-block: 0; left: 50%; width: 44px; transform: translateX(-50%) }
+.card.discard { box-shadow: 0 0 0 .6cqw var(--mint) }
 .card.discard span {
   position: absolute;
-  inset: auto 0 0;
-  height: 19%;
+  inset: calc(100% - .5cqw) -.6cqw auto;
+  height: 4.2cqw;
+  border-radius: 0 0 1.1cqw 1.1cqw;
   background: var(--mint);
   font-size: 3.25cqw;
   font-weight: bold;
@@ -266,10 +279,9 @@ body:has(dialog[open]) { overflow: hidden }
 #suits svg { display: block; width: 9cqw; margin: auto }
 #suits [aria-pressed=true] { background: var(--mint); color: #083c2c; font-weight: 700 }
 #ranks { grid-template-columns: repeat(5, 1fr) }
-#ranks button { border: 1px solid #b6b6b6; background: white; display: grid; place-items: center }
-#ranks svg { width: 100% }
+#ranks button { width: 100%; box-shadow: 0 0 0 1px #b6b6b6 }
 #ranks button:disabled { opacity: .32 }
-#ranks button[aria-pressed=true] { outline: 3px solid #0eac75 }
+#ranks button[aria-pressed=true] { box-shadow: 0 0 0 3px #0eac75 }
 #remove, #download, #retry { width: 100%; min-height: 44px; padding: 8px }
 #remove { color: var(--pass) }
 #remove:disabled, #download:disabled { opacity: .55 }
